@@ -1,0 +1,26 @@
+{
+  "source": "Can I email…",
+  "source_url": "https://github.com/hteumeuleu/caniemail/blob/cb8109c3f8658e003aa064b47a71b232ddc28d39/_features/css-display-flex.md",
+  "source_revision": "cb8109c3f8658e003aa064b47a71b232ddc28d39",
+  "license": "MIT",
+  "feature": {
+    "id": "css-display-flex",
+    "title": "display:flex",
+    "last_test_date": "2021-11-02",
+    "known_limits": [
+      {
+        "client": "Outlook for Windows",
+        "support": "unsupported in versions 2007, 2010, 2013, 2016, and 2019 (source status: n)"
+      },
+      {
+        "client": "Gmail for iOS and Android",
+        "support": "partial in dataset entries 2020-11 and 2026-03 (source status: a #1)"
+      },
+      {
+        "client": "Orange (desktop webmail, iOS, Android)",
+        "support": "unsupported in dataset entry 2024-04 (source status: n)"
+      }
+    ]
+  },
+  "limitations": "A partial snapshot of the upstream support table, not an exhaustive or live client compatibility guarantee. Consult the cited upstream feature data for details and caveats."
+}

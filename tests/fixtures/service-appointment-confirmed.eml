@@ -1,0 +1,31 @@
+From: service@summittrail.example
+To: MailProof preview <capture@mailproof.invalid>
+Subject: Demo service appointment confirmed
+Date: Sat, 19 Dec 2026 10:30:00 -0500
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="demo-notification"
+
+--demo-notification
+Content-Type: text/plain; charset="utf-8"
+
+Your fictional service visit is confirmed for January 8 at 9:00 AM.
+Summit Trail RV Service · 100 Example Road, Portland, OR 97000
+
+This demonstration message contains no real customer or appointment details.
+--demo-notification
+Content-Type: text/html; charset="utf-8"
+
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Service appointment confirmed</title></head>
+<body style="font-family:Arial,sans-serif;color:#17212b">
+  <main>
+    <p>SUMMIT TRAIL RV · FICTIONAL DEMO</p>
+    <h1>Your service visit is confirmed.</h1>
+    <p>January 8 at 9:00 AM · 100 Example Road, Portland, OR 97000</p>
+    <p>Questions? Reply to this message or contact service@summittrail.example.</p>
+    <footer>Summit Trail RV · 100 Example Road · Portland, OR</footer>
+  </main>
+</body>
+</html>
+--demo-notification--
