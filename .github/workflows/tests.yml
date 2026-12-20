@@ -41,6 +41,12 @@ jobs:
         run: uv sync --locked --all-groups
       - name: Install matching Chromium and system dependencies
         run: uv run playwright install --with-deps chromium
+      - name: Enable Chromium user namespaces on ephemeral CI runner
+        run: |
+          if sysctl -n kernel.apparmor_restrict_unprivileged_userns >/dev/null 2>&1; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          unshare --user --map-root-user true
       - name: Run unit and Mailpit integration tests
         run: uv run --all-groups pytest -q
       - name: Validate Mad Mallard standards documentation
@@ -78,7 +84,7 @@ jobs:
           python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); codes={f["code"] for f in d["findings"]}; assert "unresolved_placeholder" in codes and "horizontal_overflow" in codes; assert d["rendering_method"].startswith("Chromium browser rendering")' "$RUNNER_TEMP/assessment.json"
           test -s .local/ci/desktop.png
           test -s .local/ci/mobile.png
-          docker compose --profile tools run --rm --entrypoint python mailproof -c 'import smtplib; s=smtplib.SMTP("mailpit",1025,timeout=5); s.ehlo(); s.mail("qa@mailproof.test"); code,_=s.rcpt("customer@example.com"); s.quit(); assert code >= 500, f"unexpected recipient acceptance: {code}"'
+          docker compose --profile tools run --rm --entrypoint /app/.venv/bin/python mailproof -c 'import smtplib; s=smtplib.SMTP("mailpit",1025,timeout=5); s.ehlo(); s.mail("qa@mailproof.test"); code,_=s.rcpt("customer@example.com"); s.quit(); assert code >= 500, f"unexpected recipient acceptance: {code}"'
           docker compose --profile tools run --rm mailproof \
             mailpit-send --eml /fixtures/service-appointment-confirmed.eml
           docker compose --profile tools run --rm mailproof mailpit-list | \
