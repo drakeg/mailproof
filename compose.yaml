@@ -22,7 +22,7 @@ services:
         ipv4_address: "${MAILPROOF_MAILPIT_IP:-172.30.250.2}"
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "mailpit", "readyz", "--listen", "127.0.0.1:8025"]
+      test: ["CMD", "/mailpit", "readyz", "--listen", "127.0.0.1:8025"]
       interval: 5s
       timeout: 3s
       retries: 12

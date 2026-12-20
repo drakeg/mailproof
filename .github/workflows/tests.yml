@@ -23,7 +23,7 @@ jobs:
           - 8025:8025
           - 1025:1025
         options: >-
-          --health-cmd "mailpit readyz"
+          --health-cmd "/mailpit readyz"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 12
@@ -65,6 +65,7 @@ jobs:
           chmod 777 .local
           export MAILPROOF_UID="$(id -u)"
           export MAILPROOF_GID="$(id -g)"
+          docker compose --profile tools up -d --wait mailpit
           set +e
           docker compose --profile tools run --rm mailproof \
             assess --eml /fixtures/spring-road-trip-sale.eml \
@@ -73,6 +74,7 @@ jobs:
           status=$?
           set -e
           test "$status" -eq 1
+          test -s "$RUNNER_TEMP/assessment.json"
           python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); codes={f["code"] for f in d["findings"]}; assert "unresolved_placeholder" in codes and "horizontal_overflow" in codes; assert d["rendering_method"].startswith("Chromium browser rendering")' "$RUNNER_TEMP/assessment.json"
           test -s .local/ci/desktop.png
           test -s .local/ci/mobile.png
@@ -81,6 +83,9 @@ jobs:
             mailpit-send --eml /fixtures/service-appointment-confirmed.eml
           docker compose --profile tools run --rm mailproof mailpit-list | \
             python3 -c 'import json,sys; d=json.load(sys.stdin); assert any("Demo service appointment confirmed" in str(m) for m in d["messages"])'
+      - name: Capture service diagnostics
+        if: failure()
+        run: docker compose --profile tools logs --no-color mailpit
       - name: Remove temporary services and capture volume
         if: always()
         run: docker compose --profile tools down --volumes
