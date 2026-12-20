@@ -23,7 +23,7 @@ jobs:
           - 8025:8025
           - 1025:1025
         options: >-
-          --health-cmd "mailpit readyz --listen 127.0.0.1:8025"
+          --health-cmd "mailpit readyz"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 12
