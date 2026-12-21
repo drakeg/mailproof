@@ -1,0 +1,74 @@
+services:
+  mailpit:
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    command:
+      - --database=/data/mailpit.db
+      - --listen=0.0.0.0:8025
+      - --smtp=0.0.0.0:1025
+      - --disable-version-check=true
+      - --smtp-relay-all=false
+      - --smtp-allowed-recipients=^capture@mailproof[.]invalid$
+      - --block-remote-css-and-fonts=true
+      - --allow-internal-http-requests=false
+      - --max-message-size=2
+      - --max=1000
+    expose:
+      - "8025"
+      - "1025"
+    volumes:
+      - mailpit-data:/data
+    networks:
+      capture:
+        ipv4_address: "${MAILPROOF_MAILPIT_IP:-172.30.250.2}"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz", "--listen", "127.0.0.1:8025"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 128
+
+  mailproof:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mailproof:local
+    profiles: ["tools"]
+    command: ["--help"]
+    depends_on:
+      mailpit:
+        condition: service_healthy
+    environment:
+      MAILPROOF_MAILPIT_CIDR: "${MAILPROOF_CAPTURE_SUBNET:-172.30.250.0/24}"
+    user: "${MAILPROOF_UID:-10001}:${MAILPROOF_GID:-10001}"
+    volumes:
+      - ./tests/fixtures:/fixtures:ro
+      - ./.local:/reports
+    networks:
+      - capture
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,size=256m
+    security_opt:
+      - no-new-privileges:true
+      - seccomp:./docker/seccomp_profile.json
+    cap_drop:
+      - ALL
+    shm_size: 1gb
+    mem_limit: 2g
+    cpus: 2.0
+    pids_limit: 256
+
+networks:
+  capture:
+    internal: true
+    ipam:
+      config:
+        - subnet: "${MAILPROOF_CAPTURE_SUBNET:-172.30.250.0/24}"
+
+volumes:
+  mailpit-data:

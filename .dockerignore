@@ -1,0 +1,17 @@
+.git
+.venv
+__pycache__
+*.py[cod]
+*.egg-info
+build
+dist
+.pytest_cache
+.local
+.env
+.env.*
+!.env.example
+.coverage
+htmlcov
+screenshots
+playwright-report
+test-results
